@@ -3,6 +3,8 @@
 import re
 from typing import Any, Dict, List, Optional
 
+from src.utils.shared import ensure_type, match_regex
+
 
 def is_valid_email(email: str) -> bool:
     """Validate an email address format.
@@ -10,24 +12,19 @@ def is_valid_email(email: str) -> bool:
     Rejects domains with leading/trailing hyphens or consecutive dots
     to prevent validation bypass.
     """
-    if not isinstance(email, str):
-        raise TypeError("Expected a string")
     pattern = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$"
-    return bool(re.match(pattern, email))
+    return match_regex(email, pattern)
 
 
 def is_valid_url(url: str) -> bool:
     """Validate a URL format (http/https)."""
-    if not isinstance(url, str):
-        raise TypeError("Expected a string")
     pattern = r"^https?://[a-zA-Z0-9.-]+(?:\.[a-zA-Z]{2,})(?:/[^\s]*)?$"
-    return bool(re.match(pattern, url))
+    return match_regex(url, pattern)
 
 
 def is_valid_ipv4(ip: str) -> bool:
     """Validate an IPv4 address."""
-    if not isinstance(ip, str):
-        raise TypeError("Expected a string")
+    ensure_type(ip, str, "ip")
     parts = ip.split(".")
     if len(parts) != 4:
         return False
@@ -44,8 +41,7 @@ def is_valid_ipv4(ip: str) -> bool:
 
 def is_strong_password(password: str, min_length: int = 8) -> bool:
     """Check if a password meets strength requirements."""
-    if not isinstance(password, str):
-        raise TypeError("Expected a string")
+    ensure_type(password, str, "password")
     if len(password) < min_length:
         return False
     has_upper = any(c.isupper() for c in password)
@@ -59,10 +55,8 @@ def validate_required_fields(
     data: Dict[str, Any], required_fields: List[str]
 ) -> List[str]:
     """Return a list of missing required fields from a dictionary."""
-    if not isinstance(data, dict):
-        raise TypeError("Expected a dictionary")
-    if not isinstance(required_fields, list):
-        raise TypeError("Expected a list of field names")
+    ensure_type(data, dict, "data")
+    ensure_type(required_fields, list, "required_fields")
     missing = []
     for field in required_fields:
         if field not in data or data[field] is None or data[field] == "":
@@ -72,8 +66,7 @@ def validate_required_fields(
 
 def is_valid_phone(phone: str) -> bool:
     """Validate a phone number (US format)."""
-    if not isinstance(phone, str):
-        raise TypeError("Expected a string")
+    ensure_type(phone, str, "phone")
     cleaned = re.sub(r"[\s\-\(\)\.]", "", phone)
     if cleaned.startswith("+1"):
         cleaned = cleaned[2:]
