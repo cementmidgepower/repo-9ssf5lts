@@ -5,15 +5,27 @@ from typing import Any, Callable, Dict, List, Optional, TypeVar
 T = TypeVar("T")
 
 
-def flatten(nested: List) -> List:
-    """Flatten a nested list into a single-level list."""
-    result = []
-    for item in nested:
-        if isinstance(item, list):
-            result.extend(flatten(item))
-        else:
-            result.append(item)
-    return result
+def flatten(nested: List, *, max_depth: int = 100) -> List:
+    """Flatten a nested list into a single-level list.
+
+    Args:
+        nested: The list to flatten.
+        max_depth: Maximum nesting depth to flatten (default 100).
+            Prevents stack overflow from deeply nested or circular structures.
+    """
+    if max_depth < 0:
+        raise ValueError("max_depth must be non-negative")
+
+    def _flatten(lst: List, depth: int) -> List:
+        result = []
+        for item in lst:
+            if isinstance(item, list) and depth < max_depth:
+                result.extend(_flatten(item, depth + 1))
+            else:
+                result.append(item)
+        return result
+
+    return _flatten(nested, 0)
 
 
 def chunk(lst: List[T], size: int) -> List[List[T]]:
@@ -45,15 +57,33 @@ def group_by(lst: List[T], key_fn: Callable[[T], Any]) -> Dict[Any, List[T]]:
     return groups
 
 
-def deep_merge(base: Dict, override: Dict) -> Dict:
-    """Deep merge two dictionaries; override takes precedence."""
-    result = base.copy()
-    for key, value in override.items():
-        if key in result and isinstance(result[key], dict) and isinstance(value, dict):
-            result[key] = deep_merge(result[key], value)
-        else:
-            result[key] = value
-    return result
+def deep_merge(base: Dict, override: Dict, *, max_depth: int = 100) -> Dict:
+    """Deep merge two dictionaries; override takes precedence.
+
+    Args:
+        base: Base dictionary.
+        override: Dictionary whose values take precedence.
+        max_depth: Maximum nesting depth for recursive merging (default 100).
+            Prevents stack overflow from deeply nested structures.
+    """
+    if max_depth < 0:
+        raise ValueError("max_depth must be non-negative")
+
+    def _merge(b: Dict, o: Dict, depth: int) -> Dict:
+        result = b.copy()
+        for key, value in o.items():
+            if (
+                key in result
+                and isinstance(result[key], dict)
+                and isinstance(value, dict)
+                and depth < max_depth
+            ):
+                result[key] = _merge(result[key], value, depth + 1)
+            else:
+                result[key] = value
+        return result
+
+    return _merge(base, override, 0)
 
 
 def pluck(lst: List[Dict], key: str) -> List:
