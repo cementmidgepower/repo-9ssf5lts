@@ -1,7 +1,8 @@
 """Math utility functions."""
 
-import math
 from typing import List, Optional
+
+from src.utils.shared import ensure_type
 
 
 def factorial(n: int) -> int:
@@ -9,8 +10,7 @@ def factorial(n: int) -> int:
 
     Uses an iterative approach to avoid stack overflow for large inputs.
     """
-    if not isinstance(n, int):
-        raise TypeError("Expected an integer")
+    ensure_type(n, int, "n")
     if n < 0:
         raise ValueError("Factorial is not defined for negative numbers")
     result = 1
@@ -21,8 +21,7 @@ def factorial(n: int) -> int:
 
 def fibonacci(n: int) -> List[int]:
     """Return the first n Fibonacci numbers."""
-    if not isinstance(n, int):
-        raise TypeError("Expected an integer")
+    ensure_type(n, int, "n")
     if n < 0:
         raise ValueError("n must be non-negative")
     if n == 0:
@@ -37,8 +36,7 @@ def fibonacci(n: int) -> List[int]:
 
 def is_prime(n: int) -> bool:
     """Check if a number is prime."""
-    if not isinstance(n, int):
-        raise TypeError("Expected an integer")
+    ensure_type(n, int, "n")
     if n < 2:
         return False
     if n < 4:
@@ -55,8 +53,8 @@ def is_prime(n: int) -> bool:
 
 def gcd(a: int, b: int) -> int:
     """Compute the greatest common divisor of two integers."""
-    if not isinstance(a, int) or not isinstance(b, int):
-        raise TypeError("Expected integers")
+    ensure_type(a, int, "a")
+    ensure_type(b, int, "b")
     a, b = abs(a), abs(b)
     while b:
         a, b = b, a % b
@@ -65,8 +63,8 @@ def gcd(a: int, b: int) -> int:
 
 def lcm(a: int, b: int) -> int:
     """Compute the least common multiple of two integers."""
-    if not isinstance(a, int) or not isinstance(b, int):
-        raise TypeError("Expected integers")
+    ensure_type(a, int, "a")
+    ensure_type(b, int, "b")
     if a == 0 or b == 0:
         return 0
     return abs(a * b) // gcd(a, b)
