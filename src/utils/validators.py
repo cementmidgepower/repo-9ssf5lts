@@ -5,10 +5,14 @@ from typing import Any, Dict, List, Optional
 
 
 def is_valid_email(email: str) -> bool:
-    """Validate an email address format."""
+    """Validate an email address format.
+
+    Rejects domains with leading/trailing hyphens or consecutive dots
+    to prevent validation bypass.
+    """
     if not isinstance(email, str):
         raise TypeError("Expected a string")
-    pattern = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$"
+    pattern = r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}$"
     return bool(re.match(pattern, email))
 
 

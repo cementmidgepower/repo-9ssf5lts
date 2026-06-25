@@ -5,14 +5,18 @@ from typing import List, Optional
 
 
 def factorial(n: int) -> int:
-    """Compute the factorial of a non-negative integer."""
+    """Compute the factorial of a non-negative integer.
+
+    Uses an iterative approach to avoid stack overflow for large inputs.
+    """
     if not isinstance(n, int):
         raise TypeError("Expected an integer")
     if n < 0:
         raise ValueError("Factorial is not defined for negative numbers")
-    if n <= 1:
-        return 1
-    return n * factorial(n - 1)
+    result = 1
+    for i in range(2, n + 1):
+        result *= i
+    return result
 
 
 def fibonacci(n: int) -> List[int]:
